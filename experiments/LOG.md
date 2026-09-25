@@ -11,6 +11,52 @@ by the setup rather than the thing being measured.
 
 ---
 
+## 2026-09-24 — MBON recurrent synapses are net inhibitory, and ignition roughly quadruples how many cb_intrinsic targets they drive (`experiments/mbon_recurrent_characterization.py`)
+
+**Asked:** `mbon_weight_scale.py` showed scaling the 38,554 MBON→`cb_intrinsic`
+recurrent edges (of 97 MBON cells' 39,279 total outgoing edges) is bistable
+rather than graded. Figure out which recurrent outputs actually spike in the
+ignited state and characterize the synapses, neurons, spike rate, and
+strength — repeated at every scale already swept there (the original 5-point
+run plus the 0.00–0.50 and 0.40–0.60 fine sweeps, 30 scales total).
+
+**Result: the switch is not at the MBON end.** All 97 MBON cells stay
+tonically active in every condition (95 of 97 never reach 0 Hz even in
+"baseline" scales); the population never goes silent the way Kenyon cells do.
+The switch shows up downstream, on the 10,927 distinct `cb_intrinsic` cells
+that receive an MBON recurrent edge. Calling a target "active" when its rate
+exceeds 3x that run's own `cb_intrinsic` population mean (an analysis choice,
+not a network threshold — see the script's docstring):
+
+| regime (9 ignited / 21 baseline scales) | active targets | share of 10,927 | active-edge mean weight | baseline-edge mean weight |
+| --- | ---: | ---: | ---: | ---: |
+| baseline | 935 – 1,065 | ~9% | −0.02 to +0.02 | −0.02 to −0.08 |
+| ignited | 4,140 – 4,162 | ~38% | −0.03 to −0.21 | +0.01 to −0.05 |
+
+Two things fall out of this, both holding across every ignited scale
+regardless of its magnitude (0.05, 0.10, 0.25, 0.46, 0.57, 0.60, 1.00, …):
+
+**It's a second, independent confirmation of the two-state result.** The count
+of active targets clusters tightly into two non-overlapping bands — ~1,000 in
+every baseline run, ~4,150 in every ignited run — measured downstream of MBON
+and Kenyon cell population averages, not derived from them.
+
+**The recurrent loop reads as net inhibitory, not "self-reinforcement" in the
+excitatory sense that phrase implies.** Mean edge weight is negative in most
+conditions and gets markedly more negative onto active targets as scale rises
+toward 1.0 (baseline-target mean −0.054, active-target mean −0.211 at
+scale=1.0). `findings/09` (connectome-lab) established the *topology* — 98.2%
+of MBON output returns to `cb_intrinsic` — but never checked sign. This is new:
+whatever ignition is, it looks more like a released inhibition than a
+reinforced excitation, and "self-reinforcement" in `mbon_weight_scale.py`'s
+docstring should be read as a topological label, not a claim about polarity.
+
+Full per-scale report — 97-row MBON source-neuron table, the active/baseline
+edge cross-tab, and the top-15 synapses by |weight| — is at
+`outputs/mbon_recurrent_characterization.json`.
+
+---
+
 ## 2026-09-20 — Leg-drive gain threshold: the walking latch is a step function, not a ramp (`experiments/leg_gain_threshold.py`)
 
 **Asked:** turn down `fly/legs.py`'s leg-sensory drive gains and see whether the
